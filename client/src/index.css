@@ -1,0 +1,110 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+*{
+  font-family: "Inter", sans-serif;
+  scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+:root {
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --bg-soft: #f8fafc;
+}
+
+body {
+  background-color: #ffffff;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Rich text for blog content */
+.rich-text { font-size: 17px; line-height: 1.7; color: #334155; }
+.rich-text p { margin-bottom: 24px; }
+.rich-text h1 { font-size: 36px; font-weight: 700; color: #0f172a; margin: 48px 0 24px; letter-spacing: -0.02em; }
+.rich-text h2 { font-size: 28px; font-weight: 600; color: #0f172a; margin: 40px 0 20px; letter-spacing: -0.01em; }
+.rich-text h3 { font-size: 22px; font-weight: 600; color: #0f172a; margin: 32px 0 16px; }
+.rich-text h4 { font-size: 18px; font-weight: 600; color: #0f172a; margin: 24px 0 12px; }
+.rich-text strong { font-weight: 600; color: #0f172a; }
+.rich-text ol { margin-left: 24px; list-style-type: decimal; margin-bottom: 24px; }
+.rich-text ul { margin-left: 24px; list-style-type: disc; margin-bottom: 24px; }
+.rich-text li { margin-bottom: 10px; padding-left: 8px;}
+.rich-text a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 4px; transition: color 0.2s ease;}
+.rich-text a:hover { color: var(--color-primary-hover); }
+.rich-text blockquote { border-left: 4px solid var(--color-primary); padding-left: 20px; margin: 32px 0; color: #475569; font-style: italic; background: var(--bg-soft); padding: 20px; border-radius: 0 12px 12px 0;}
+
+/* Soft modern card */
+.modern-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  transition: all 0.3s ease;
+}
+.modern-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.1);
+  border-color: #cbd5e1;
+}
+
+/* Primary Button */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: white;
+  transition: all 0.2s ease;
+  border-radius: 8px;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+}
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
+}
+
+/* Secondary Button */
+.btn-secondary {
+  background-color: white;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.btn-secondary:hover {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+/* Modern Input */
+.input-modern {
+  background-color: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+.input-modern:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+/* Admin overrides for Quill */
+.ql-toolbar.ql-snow { 
+  border: 1px solid #cbd5e1 !important; 
+  border-bottom: none !important; 
+  border-radius: 12px 12px 0 0;
+  background: #f8fafc;
+}
+.ql-container.ql-snow { 
+  border: 1px solid #cbd5e1 !important; 
+  border-radius: 0 0 12px 12px;
+}
+.ql-editor { font-size: 16px; font-family: 'Inter', sans-serif; }
