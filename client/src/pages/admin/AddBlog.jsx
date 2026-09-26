@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { blogCategories } from '../../assets/assets'
+import { assets, blogCategories } from '../../assets/assets'
 import Quill from 'quill';
 import { useAppContext } from '../../context/AppContext';
 import toast from 'react-hot-toast';
@@ -56,7 +56,7 @@ const AddBlog = () => {
             const {data} = await axios.post('/api/blog/add', formData);
 
             if(data.success){
-                toast.success('Published Successfully');
+                toast.success(data.message);
                 setImage(false)
                 setTitle('')
                 setSubTitle('')
@@ -74,33 +74,46 @@ const AddBlog = () => {
     }
 
     useEffect(()=>{
+        // Initiate Quill only once
         if(!quillRef.current && editorRef.current){
             quillRef.current = new Quill(editorRef.current, {theme: 'snow'})
         }
     },[])
 
   return (
-    <div>
-      <div className='mb-8'>
-        <h1 className='text-3xl font-bold text-slate-800 mb-1'>Write</h1>
-        <p className='text-slate-500 text-sm'>Create and publish a new article.</p>
+    <div className='max-w-4xl mx-auto'>
+      <div className='mb-10'>
+        <h1 className='font-display text-4xl text-white mb-2'>Draft Story</h1>
+        <p className='text-slate-400 font-light'>Craft your next compelling piece for InkWave.</p>
       </div>
 
-      <form onSubmit={onSubmitHandler} className='max-w-4xl modern-card p-8'>
-        
+      <form onSubmit={onSubmitHandler} className='bg-[#0f1424]/80 backdrop-blur-md p-8 shadow-[0_0_50px_rgba(0,0,0,0.5)] rounded-2xl border border-white/10 relative overflow-hidden'>
+
+        {/* Decorative glow */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-violet-600/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+
+        {/* Cover Image Upload */}
         <div className='mb-8'>
-          <label className='block text-sm font-semibold text-slate-700 mb-3'>Cover Image</label>
+          <p className='text-xs font-bold text-slate-400 uppercase tracking-widest mb-3'>Cover Artifact</p>
           <label htmlFor="image" className='block cursor-pointer group'>
-            <div className={`border-2 border-dashed rounded-xl flex flex-col items-center justify-center transition-colors h-56 overflow-hidden bg-slate-50 ${image ? 'border-indigo-200' : 'border-slate-300 group-hover:border-indigo-400 group-hover:bg-indigo-50/30'}`}>
+            <div className={`relative border border-dashed rounded-xl flex items-center justify-center transition-all h-64 overflow-hidden ${image ? 'border-violet-500/50' : 'border-white/20 bg-black/40 group-hover:border-violet-500/50 group-hover:bg-violet-500/5'}`}>
               {image ? (
-                <img src={URL.createObjectURL(image)} alt="" className='w-full h-full object-cover'/>
+                <>
+                  <img src={URL.createObjectURL(image)} alt="" className='absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity'/>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0f1424] to-transparent opacity-60"></div>
+                  <div className="absolute bottom-4 left-4 badge bg-black/60 text-white backdrop-blur-md border border-white/10">Change Cover</div>
+                </>
               ) : (
-                <div className='flex flex-col items-center text-slate-500 group-hover:text-indigo-600 transition-colors'>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8 mb-2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                  </svg>
-                  <span className="text-sm font-medium">Click to upload cover image</span>
-                  <span className="text-xs text-slate-400 mt-1">PNG, JPG up to 5MB</span>
+                <div className='flex flex-col items-center gap-3 text-slate-500 group-hover:text-violet-400 transition-colors'>
+                  <div className="w-16 h-16 rounded-full border border-current flex items-center justify-center opacity-50">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                  </div>
+                  <div className='text-center'>
+                    <p className='text-sm font-bold tracking-wider'>UPLOAD COVER IMAGE</p>
+                    <p className='text-xs font-light mt-1'>High resolution recommended (16:9)</p>
+                  </div>
                 </div>
               )}
             </div>
@@ -109,74 +122,101 @@ const AddBlog = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className='md:col-span-2'>
-            <label className='block text-sm font-semibold text-slate-700 mb-2'>Title</label>
-            <input type="text" placeholder='Enter an engaging title' required
-            className='w-full input-modern px-4 py-3 font-semibold text-lg'
+          {/* Title */}
+          <div className='md:col-span-2'>
+            <p className='text-xs font-bold text-slate-400 uppercase tracking-widest mb-3'>Headline</p>
+            <input type="text" placeholder='The title of your story...' required
+            className='w-full p-4 bg-black/40 border border-white/10 rounded-xl outline-none focus:border-violet-500 focus:shadow-[0_0_15px_rgba(124,58,237,0.15)] transition-all text-white font-display text-xl placeholder-slate-600'
             onChange={e => setTitle(e.target.value)} value={title}/>
-            </div>
-            
-            <div>
-            <label className='block text-sm font-semibold text-slate-700 mb-2'>Category</label>
+          </div>
+
+          {/* Category */}
+          <div>
+            <p className='text-xs font-bold text-slate-400 uppercase tracking-widest mb-3'>Section</p>
             <select onChange={e => setCategory(e.target.value)} name="category"
-            className='w-full input-modern px-4 py-3 bg-white'>
-                <option value="">Select category</option>
+            className='w-full p-4 bg-black/40 border border-white/10 text-white rounded-xl outline-none focus:border-violet-500 focus:shadow-[0_0_15px_rgba(124,58,237,0.15)] transition-all appearance-none cursor-pointer'>
+                <option value="" className="bg-[#0f1424]">Select category</option>
                 {blogCategories.filter(c => c !== 'All').map((item, index)=>{
-                    return <option key={index} value={item}>{item}</option>
+                    return <option key={index} value={item} className="bg-[#0f1424]">{item}</option>
                 })}
             </select>
-            </div>
+          </div>
         </div>
 
+        {/* Sub Title */}
         <div className='mb-8'>
-          <label className='block text-sm font-semibold text-slate-700 mb-2'>Subtitle / Excerpt</label>
-          <input type="text" placeholder='A brief summary for the preview card' required
-          className='w-full input-modern px-4 py-3'
+          <p className='text-xs font-bold text-slate-400 uppercase tracking-widest mb-3'>Subtitle / Deck</p>
+          <input type="text" placeholder='A brief summary or hook for the readers...' required
+          className='w-full p-4 bg-black/40 border border-white/10 rounded-xl outline-none focus:border-violet-500 focus:shadow-[0_0_15px_rgba(124,58,237,0.15)] transition-all text-slate-300 font-light placeholder-slate-600'
           onChange={e => setSubTitle(e.target.value)} value={subTitle}/>
         </div>
 
+        {/* Blog Description */}
         <div className='mb-8'>
           <div className='flex items-center justify-between mb-3'>
-            <label className='text-sm font-semibold text-slate-700'>Body Content</label>
+            <p className='text-xs font-bold text-slate-400 uppercase tracking-widest'>Body Content</p>
             <button disabled={loading} type='button' onClick={generateContent}
-            className='flex items-center gap-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-md transition-colors disabled:opacity-50'>
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5">
-                <path fillRule="evenodd" d="M9 4.5a.75.75 0 01.721.544l.813 2.846a3.75 3.75 0 002.576 2.576l2.846.813a.75.75 0 010 1.442l-2.846.813a3.75 3.75 0 00-2.576 2.576l-.813 2.846a.75.75 0 01-1.442 0l-.813-2.846a3.75 3.75 0 00-2.576-2.576l-2.846-.813a.75.75 0 010-1.442l2.846-.813A3.75 3.75 0 007.466 7.89l.813-2.846A.75.75 0 019 4.5z" clipRule="evenodd" />
+            className='flex items-center gap-2 text-[10px] font-bold text-violet-400 border border-violet-500/30 px-3 py-1.5 rounded uppercase tracking-widest hover:bg-violet-500/10 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed'>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
               </svg>
-              {loading ? 'Generating...' : 'AI Assist'}
+              AI Assist
             </button>
           </div>
-          <div className='h-[400px] relative rounded-xl overflow-hidden'>
-              <div ref={editorRef} className='h-full bg-white'></div>
+          <div className='relative bg-black/40 border border-white/10 rounded-xl overflow-hidden focus-within:border-violet-500 focus-within:shadow-[0_0_15px_rgba(124,58,237,0.15)] transition-all'>
+              <div className='h-96 text-white font-light p-2'>
+                <div ref={editorRef} className='h-full border-none'></div>
+              </div>
               {loading && (
-                <div className='absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-10'>
-                  <div className='w-8 h-8 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin mb-3'></div>
-                  <span className='text-sm font-bold text-indigo-600 tracking-wide'>WRITING CONTENT...</span>
-                </div>
-              )}
+              <div className='absolute inset-0 flex items-center justify-center bg-[#0f1424]/80 backdrop-blur-sm z-10'>
+                  <div className='flex flex-col items-center gap-4'>
+                    <div className='w-12 h-12 rounded-full border border-violet-500/20 pulse-ring flex items-center justify-center'>
+                      <div className='w-6 h-6 animate-spin rounded-full border-2 border-transparent border-t-pink-500 border-r-violet-500'></div>
+                    </div>
+                    <p className='text-xs font-bold text-violet-400 tracking-widest uppercase animate-pulse'>Generating Content</p>
+                  </div>
+              </div>)}
           </div>
         </div>
 
-        <div className='flex items-center justify-between pt-6 border-t border-slate-200 mt-10'>
-          <label className='flex items-center gap-3 cursor-pointer group'>
-            <div className="relative flex items-center">
-              <input type="checkbox" checked={isPublished} onChange={e => setIsPublished(e.target.checked)} className='sr-only peer'/>
-              <div className="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-indigo-600 transition-colors"></div>
-              <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform peer-checked:translate-x-5 shadow-sm"></div>
-            </div>
-            <div>
-              <span className='block text-sm font-semibold text-slate-800'>Publish Now</span>
-              <span className='block text-xs text-slate-500'>Make visible to readers immediately</span>
-            </div>
-          </label>
+        <div className="flex items-center justify-between border-t border-white/10 pt-8 mt-4">
+          {/* Publish Toggle */}
+          <div className='flex items-center gap-4'>
+              <label className='relative inline-flex items-center cursor-pointer'>
+                <input type="checkbox" checked={isPublished} className='sr-only peer' onChange={e => setIsPublished(e.target.checked)}/>
+                <div className="w-12 h-6 bg-black/60 border border-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-violet-600 peer-checked:to-pink-600 peer-checked:border-transparent shadow-[inset_0_0_10px_rgba(0,0,0,0.5)]"></div>
+              </label>
+              <div>
+                <p className='text-sm font-bold text-white uppercase tracking-wider'>Publish Story</p>
+                <p className='text-xs text-slate-500 font-light'>Make visible to readers immediately</p>
+              </div>
+          </div>
 
-          <button disabled={isAdding} type="submit" className='btn-primary px-8 py-3 rounded-xl text-sm shadow-md disabled:opacity-70 flex items-center gap-2'>
-            {isAdding && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>}
-            {isAdding ? 'Saving...' : 'Save Article'}
+          <button disabled={isAdding} type="submit"
+          className='btn-gradient px-8 py-3.5 rounded-full font-bold uppercase tracking-widest text-xs shadow-[0_0_20px_rgba(124,58,237,0.2)] disabled:opacity-60 flex items-center gap-2'>
+            {isAdding ? (
+              <>
+                <div className='w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin'></div>
+                Processing
+              </>
+            ) : (
+              'Save & Continue'
+            )}
           </button>
         </div>
 
       </form>
+
+      {/* Global override for Quill toolbar in dark mode */}
+      <style dangerouslySetInnerHTML={{__html: `
+        .ql-toolbar.ql-snow { border: none !important; border-bottom: 1px solid rgba(255,255,255,0.1) !important; background: rgba(0,0,0,0.2); }
+        .ql-container.ql-snow { border: none !important; }
+        .ql-snow .ql-stroke { stroke: #94a3b8; }
+        .ql-snow .ql-fill, .ql-snow .ql-stroke.ql-fill { fill: #94a3b8; }
+        .ql-snow .ql-picker { color: #94a3b8; }
+        .ql-editor { font-size: 16px; font-family: 'Inter', sans-serif; font-weight: 300; }
+        .ql-editor.ql-blank::before { color: #475569; font-style: normal; }
+      `}} />
     </div>
   )
 }

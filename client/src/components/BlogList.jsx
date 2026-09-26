@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { blogCategories } from '../assets/assets'
+import { blog_data, blogCategories } from '../assets/assets'
+import { motion, AnimatePresence } from "motion/react"
 import BlogCard from './BlogCard'
 import { useAppContext } from '../context/AppContext'
 
@@ -16,34 +17,56 @@ const BlogList = () => {
     }
 
   return (
-    <div className='py-16 max-w-7xl mx-auto px-6 sm:px-12 xl:px-20'>
+    <div className='py-16 bg-[#080b14] relative z-20'>
+      {/* Section heading */}
+      <div className='text-center mb-14 px-6 relative'>
+        <div className='absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 text-[10vw] font-display font-black text-white/5 whitespace-nowrap pointer-events-none -z-10 select-none'>
+          LATEST
+        </div>
+        <h2 className='text-3xl sm:text-4xl font-display text-white mb-4'>The Latest <span className='italic text-slate-400'>Dispatch</span></h2>
+        <div className='w-16 h-1 bg-gradient-to-r from-violet-500 to-pink-500 mx-auto rounded-full'></div>
+      </div>
 
-      {/* Tabs */}
-      <div className='flex flex-wrap items-center justify-center gap-3 mb-12'>
+      <div className='flex flex-wrap justify-center gap-3 sm:gap-4 mb-16 relative px-6 z-10'>
         {blogCategories.map((item)=> (
-            <button key={item} onClick={()=> setMenu(item)}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${menu === item ? 'bg-slate-800 text-white shadow-md' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'}`}>
-                {item}
-            </button>
+            <div key={item} className='relative'>
+                <button onClick={()=> setMenu(item)}
+                 className={`cursor-pointer px-6 py-2.5 rounded-full text-xs font-bold tracking-widest uppercase transition-all duration-300 border ${menu === item ? 'text-white border-violet-500/50 shadow-[0_0_20px_rgba(124,58,237,0.3)] bg-violet-500/10' : 'text-slate-400 border-white/5 bg-[#0f1424] hover:border-white/20 hover:text-white'}`}>
+                    <span className="relative z-10">{item}</span>
+                </button>
+            </div>
         ))}
       </div>
 
-      {/* Grid */}
-      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 xl:gap-8'>
-        {filteredBlogs().filter((blog)=> menu === "All" ? true : blog.category === menu).map((blog)=> (
-          <BlogCard key={blog._id} blog={blog}/>
-        ))}
+      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-24 mx-6 sm:mx-12 xl:mx-20'>
+        <AnimatePresence mode='popLayout'>
+          {filteredBlogs().filter((blog)=> menu === "All" ? true : blog.category === menu).map((blog, index)=> (
+            <motion.div
+              layout
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.4, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              key={blog._id}
+            >
+              <BlogCard blog={blog}/>
+            </motion.div>
+          ))}
+        </AnimatePresence>
 
         {filteredBlogs().filter((blog)=> menu === "All" ? true : blog.category === menu).length === 0 && (
-          <div className="col-span-full py-20 text-center">
-            <div className="inline-flex w-16 h-16 rounded-full bg-slate-100 text-slate-400 items-center justify-center mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            className="col-span-full text-center py-24 text-slate-500 border border-dashed border-white/10 rounded-2xl bg-[#0f1424]/50"
+          >
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-800/50 mb-6 border border-white/5 shadow-[inset_0_0_20px_rgba(0,0,0,0.5)]">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10 text-slate-600">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
               </svg>
             </div>
-            <h3 className="text-lg font-bold text-slate-700 mb-1">No articles found</h3>
-            <p className="text-slate-500 text-sm">Try adjusting your search or filters.</p>
-          </div>
+            <h3 className="text-xl font-display text-slate-300 mb-2">No stories found</h3>
+            <p className="font-light text-slate-500 max-w-md mx-auto">We couldn't find any articles matching your current filters or search query.</p>
+          </motion.div>
         )}
       </div>
     </div>

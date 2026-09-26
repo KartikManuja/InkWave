@@ -7,34 +7,53 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 10)
+    const handler = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', handler)
     return () => window.removeEventListener('scroll', handler)
   }, [])
 
   return (
-    <nav className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm border-b border-slate-200' : 'bg-white border-b border-transparent'}`}>
-      <div className="flex justify-between items-center py-4 px-6 sm:px-12 xl:px-20 max-w-7xl mx-auto">
+    <nav className={`sticky top-0 z-50 flex justify-between items-center py-4 px-6 sm:px-12 xl:px-20 transition-all duration-500 ${scrolled ? 'glassmorphism shadow-lg shadow-black/30' : 'bg-transparent border-b border-white/0'}`}>
 
-        {/* Logo */}
-        <div onClick={() => navigate('/')} className='flex items-center gap-2 cursor-pointer group'>
-          <div className='w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 group-hover:scale-105 transition-transform'>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-              <path d="M21.731 2.269a2.625 2.625 0 00-3.712 0l-1.157 1.157 3.712 3.712 1.157-1.157a2.625 2.625 0 000-3.712zM19.513 8.199l-3.712-3.712-8.4 8.4a5.25 5.25 0 00-1.32 2.214l-.8 2.685a.75.75 0 00.933.933l2.685-.8a5.25 5.25 0 002.214-1.32l8.4-8.4z" />
-              <path d="M5.25 5.25a3 3 0 00-3 3v10.5a3 3 0 003 3h10.5a3 3 0 003-3V13.5a.75.75 0 00-1.5 0v5.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5V8.25a1.5 1.5 0 011.5-1.5h5.25a.75.75 0 000-1.5H5.25z" />
+      {/* Logo */}
+      <div onClick={() => navigate('/')} className='flex items-center gap-3 cursor-pointer group'>
+        <div className='relative w-9 h-9'>
+          <div className='absolute inset-0 rounded-xl bg-gradient-to-br from-violet-500 to-pink-500 blur-sm opacity-60 group-hover:opacity-90 transition-opacity'></div>
+          <div className='relative w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-pink-600 flex items-center justify-center'>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="white" className="w-4.5 h-4.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
             </svg>
           </div>
-          <span className='text-xl font-bold tracking-tight text-slate-800 group-hover:text-indigo-600 transition-colors'>Inkwave</span>
         </div>
-
-        {/* CTA */}
-        <button
-          onClick={() => navigate('/admin')}
-          className='btn-primary px-5 py-2.5 text-sm'
-        >
-          {token ? 'Dashboard' : 'Start Writing'}
-        </button>
+        <div>
+          <span className='text-xl font-black text-white tracking-tight'>Ink<span className='text-gradient'>Wave</span></span>
+        </div>
       </div>
+
+      {/* Center nav links */}
+      <div className='hidden md:flex items-center gap-8'>
+        {['Stories', 'Topics', 'Writers'].map(item => (
+          <a key={item} href="#" className='text-sm font-medium text-slate-400 hover:text-white transition-colors relative group'>
+            {item}
+            <span className='absolute -bottom-0.5 left-0 w-0 h-px bg-gradient-to-r from-violet-500 to-pink-500 group-hover:w-full transition-all duration-300'></span>
+          </a>
+        ))}
+      </div>
+
+      {/* CTA */}
+      <button
+        onClick={() => navigate('/admin')}
+        className='relative group cursor-pointer'
+      >
+        <div className='absolute -inset-0.5 bg-gradient-to-r from-violet-600 to-pink-600 rounded-full blur opacity-60 group-hover:opacity-100 transition-opacity'></div>
+        <div className='relative flex items-center gap-2 bg-[#080b14] rounded-full px-6 py-2.5 text-sm font-bold text-white border border-violet-500/30'>
+          <span>{token ? 'Dashboard' : 'Start Writing'}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </div>
+      </button>
+
     </nav>
   )
 }

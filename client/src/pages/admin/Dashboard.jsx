@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { assets, dashboard_data } from '../../assets/assets'
 import BlogTableItem from '../../components/admin/BlogTableItem'
 import { useAppContext } from '../../context/AppContext'
 import toast from 'react-hot-toast'
@@ -28,60 +29,91 @@ const Dashboard = () => {
      },[])
 
   const stats = [
-    { label: 'Published Stories', value: dashboardData.blogs, color: 'text-indigo-600', bg: 'bg-indigo-50' },
-    { label: 'Total Comments', value: dashboardData.comments, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Drafts', value: dashboardData.drafts, color: 'text-amber-600', bg: 'bg-amber-50' },
+    {
+      label: 'Published Stories',
+      value: dashboardData.blogs,
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+      ),
+      glow: 'shadow-[0_0_30px_rgba(124,58,237,0.15)]',
+      border: 'border-violet-500/30',
+      iconColor: 'text-violet-400'
+    },
+    {
+      label: 'Reader Comments',
+      value: dashboardData.comments,
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+        </svg>
+      ),
+      glow: 'shadow-[0_0_30px_rgba(6,182,212,0.15)]',
+      border: 'border-cyan-500/30',
+      iconColor: 'text-cyan-400'
+    },
+    {
+      label: 'Drafts',
+      value: dashboardData.drafts,
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+        </svg>
+      ),
+      glow: 'shadow-[0_0_30px_rgba(244,63,94,0.15)]',
+      border: 'border-rose-500/30',
+      iconColor: 'text-rose-400'
+    },
   ]
 
   return (
-    <div>
-        <div className='mb-8'>
-          <h1 className='text-3xl font-bold text-slate-800 mb-1'>Dashboard</h1>
-          <p className='text-slate-500 text-sm'>A quick overview of your content and engagement.</p>
+    <div className='max-w-6xl mx-auto'>
+
+        <div className='mb-10'>
+          <h1 className='font-display text-4xl text-white mb-2'>Overview</h1>
+          <p className='text-slate-400 font-light'>Manage your stories and audience engagement.</p>
         </div>
 
-        <div className='grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12'>
+        <div className='flex flex-wrap gap-6 mb-12'>
             {stats.map((stat, i) => (
-              <div key={i} className='modern-card p-6 flex items-center justify-between'>
-                  <div>
-                    <p className='text-sm font-semibold text-slate-500 mb-1'>{stat.label}</p>
-                    <p className='text-3xl font-bold text-slate-800'>{stat.value}</p>
+              <div key={i} className={`flex-1 min-w-[240px] flex items-center gap-5 bg-[#0f1424]/80 backdrop-blur-md p-6 rounded-2xl border ${stat.border} ${stat.glow}`}>
+                  <div className={`w-14 h-14 rounded-full bg-black/40 border border-white/5 flex items-center justify-center ${stat.iconColor}`}>
+                    {stat.icon}
                   </div>
-                  <div className={`w-12 h-12 rounded-full ${stat.bg} ${stat.color} flex items-center justify-center font-bold text-lg`}>
-                    {stat.value}
+                  <div>
+                      <p className='font-display text-3xl text-white'>{stat.value}</p>
+                      <p className='text-slate-400 text-xs font-bold uppercase tracking-widest mt-1'>{stat.label}</p>
                   </div>
               </div>
             ))}
         </div>
 
         <div>
-            <div className='flex items-center justify-between mb-4'>
-              <h2 className='text-lg font-bold text-slate-800'>Recent Articles</h2>
+            <div className='flex items-center justify-between mb-6'>
+              <h2 className='font-display text-2xl text-white'>Recent Dispatches</h2>
             </div>
 
-            <div className='modern-card overflow-hidden'>
-                <table className='w-full text-left text-sm'>
-                    <thead className='border-b border-slate-200 bg-slate-50 text-slate-600'>
+            <div className='overflow-x-auto rounded-2xl bg-[#0f1424]/80 backdrop-blur-md border border-white/10'>
+                <table className='w-full text-left'>
+                    <thead className='border-b border-white/10 bg-black/20'>
                         <tr>
-                            <th className='px-6 py-4 font-semibold'>Title</th>
-                            <th className='px-6 py-4 font-semibold max-sm:hidden'>Date</th>
-                            <th className='px-6 py-4 font-semibold max-sm:hidden'>Status</th>
-                            <th className='px-6 py-4 font-semibold text-right'>Actions</th>
+                            <th className='px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest'>#</th>
+                            <th className='px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest'>Title</th>
+                            <th className='px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest max-sm:hidden'>Date</th>
+                            <th className='px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest max-sm:hidden'>Status</th>
+                            <th className='px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest text-right'>Actions</th>
                         </tr>
                     </thead>
-                    <tbody className='divide-y divide-slate-100'>
+                    <tbody className='divide-y divide-white/5'>
                         {dashboardData.recentBlogs.map((blog, index)=>{
                             return <BlogTableItem key={blog._id} blog={blog} fetchBlogs={fetchDashboard} index={index + 1}/>
                         })}
-                        {dashboardData.recentBlogs.length === 0 && (
-                          <tr>
-                            <td colSpan="4" className='text-center py-10 text-slate-500'>No articles published yet.</td>
-                          </tr>
-                        )}
                     </tbody>
                 </table>
             </div>
         </div>
+
     </div>
   )
 }

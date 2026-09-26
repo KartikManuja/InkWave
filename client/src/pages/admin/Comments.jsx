@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { comments_data } from '../../assets/assets'
 import CommentTableItem from '../../components/admin/CommentTableItem'
 import { useAppContext } from '../../context/AppContext'
 import toast from 'react-hot-toast'
@@ -24,59 +25,52 @@ const Comments = () => {
     },[])
 
   return (
-    <div>
-      <div className='mb-8'>
-        <h1 className='text-3xl font-bold text-slate-800 mb-1'>Comments</h1>
-        <p className='text-slate-500 text-sm'>Moderate discussions across your articles.</p>
+    <div className='max-w-5xl mx-auto'>
+      <div className='mb-10'>
+        <h1 className='font-display text-4xl text-white mb-2'>Discussions</h1>
+        <p className='text-slate-400 font-light'>Moderate reader engagement across your stories.</p>
       </div>
 
-      <div className='flex gap-3 mb-8 bg-slate-100 p-1.5 rounded-lg inline-flex'>
+      {/* Filter tabs */}
+      <div className='flex gap-3 mb-8 border-b border-white/10 pb-4'>
           <button
             onClick={()=> setFilter('Not Approved')}
-            className={`px-4 py-2 text-sm font-semibold rounded-md transition-all ${filter === 'Not Approved' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            className={`px-5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer ${filter === 'Not Approved' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/30 shadow-[0_0_15px_rgba(244,63,94,0.15)]' : 'bg-black/40 text-slate-500 border border-white/5 hover:bg-white/5'}`}
           >
             Pending Review
           </button>
           <button
             onClick={()=> setFilter('Approved')}
-            className={`px-4 py-2 text-sm font-semibold rounded-md transition-all ${filter === 'Approved' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            className={`px-5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all cursor-pointer ${filter === 'Approved' ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 shadow-[0_0_15px_rgba(6,182,212,0.15)]' : 'bg-black/40 text-slate-500 border border-white/5 hover:bg-white/5'}`}
           >
             Approved
           </button>
       </div>
 
-      <div className='modern-card overflow-hidden'>
-        <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+      <div className='overflow-x-auto rounded-2xl bg-[#0f1424]/80 backdrop-blur-md border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.3)]'>
+        <table className="w-full text-left">
+            <thead className="border-b border-white/10 bg-black/20">
                 <tr>
-                    <th className="px-6 py-4 font-semibold">Comment Details</th>
-                    <th className="px-6 py-4 font-semibold max-sm:hidden">Date</th>
-                    <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                    <th scope="col" className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Comment Details</th>
+                    <th scope="col" className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest max-sm:hidden">Date</th>
+                    <th scope="col" className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest">Action</th>
                 </tr>
             </thead>
-            <tbody className='divide-y divide-slate-100'>
+            <tbody>
                 {comments.filter((comment)=>{
                     if(filter === "Approved") return comment.isApproved === true;
                     return comment.isApproved === false;
-                }).map((comment, index)=> <CommentTableItem key={comment._id} comment={comment} fetchComments={fetchComments} />)}
-                
-                {comments.filter((comment)=>{
-                    if(filter === "Approved") return comment.isApproved === true;
-                    return comment.isApproved === false;
-                }).length === 0 && (
-                  <tr>
-                    <td colSpan="3" className='text-center py-12 text-slate-500'>
-                      <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-slate-400">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
-                        </svg>
-                      </div>
-                      <p className="font-medium text-slate-600">No comments in this category.</p>
-                    </td>
-                  </tr>
-                )}
+                }).map((comment, index)=> <CommentTableItem key={comment._id} comment={comment} index={index + 1} fetchComments={fetchComments} />)}
             </tbody>
         </table>
+        {comments.filter((comment)=>{
+            if(filter === "Approved") return comment.isApproved === true;
+            return comment.isApproved === false;
+        }).length === 0 && (
+          <div className='py-20 text-center text-slate-500 font-light'>
+            No comments found in this category.
+          </div>
+        )}
       </div>
     </div>
   )

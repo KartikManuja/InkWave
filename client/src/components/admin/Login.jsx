@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useAppContext } from '../../context/AppContext'
 import toast from 'react-hot-toast';
+import { data } from 'react-router-dom';
 
 const Login = () => {
 
@@ -28,39 +29,52 @@ const Login = () => {
     }
 
   return (
-    <div className='flex items-center justify-center min-h-screen bg-slate-50 px-4'>
-      <div className='w-full max-w-md modern-card p-8'>
-        
-        <div className='flex justify-center mb-6'>
-          <div className='w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-200'>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-              <path d="M21.731 2.269a2.625 2.625 0 00-3.712 0l-1.157 1.157 3.712 3.712 1.157-1.157a2.625 2.625 0 000-3.712zM19.513 8.199l-3.712-3.712-8.4 8.4a5.25 5.25 0 00-1.32 2.214l-.8 2.685a.75.75 0 00.933.933l2.685-.8a5.25 5.25 0 002.214-1.32l8.4-8.4z" />
-            </svg>
-          </div>
-        </div>
+    <div className='flex items-center justify-center min-h-screen bg-[#080b14] relative overflow-hidden'>
+      {/* Background decorations */}
+      <div className="absolute inset-0 noise-overlay opacity-30 z-0"></div>
+      <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-violet-600/20 rounded-full blur-[120px] pointer-events-none'></div>
 
-        <div className='text-center mb-8'>
-          <h1 className='text-2xl font-bold text-slate-800 mb-2'>Welcome back</h1>
-          <p className='text-sm text-slate-500'>Sign in to your admin portal.</p>
-        </div>
+      <div className='w-full max-w-sm p-8 relative z-10'>
+        {/* Card */}
+        <div className='bg-[#0f1424]/80 backdrop-blur-2xl border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] rounded-3xl p-8 relative overflow-hidden'>
 
-        <form onSubmit={handleSubmit} className='space-y-4'>
-          <div>
-            <label className='block text-xs font-semibold text-slate-700 mb-1.5'>Email Address</label>
-            <input onChange={e=> setEmail(e.target.value)} value={email}
-            type="email" required placeholder='admin@inkwave.io'
-            className='w-full input-modern px-4 py-2.5 text-sm'/>
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-violet-500 to-pink-500"></div>
+
+          {/* Brand */}
+          <div className='flex items-center gap-3 justify-center mb-10'>
+            <div className='relative w-10 h-10'>
+              <div className='absolute inset-0 rounded-xl bg-gradient-to-br from-violet-500 to-pink-500 blur-sm opacity-60'></div>
+              <div className='relative w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-pink-600 flex items-center justify-center'>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="white" className="w-5 h-5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+                </svg>
+              </div>
+            </div>
           </div>
-          <div>
-            <label className='block text-xs font-semibold text-slate-700 mb-1.5'>Password</label>
-            <input onChange={e=> setPassword(e.target.value)} value={password}
-            type="password" required placeholder='••••••••'
-            className='w-full input-modern px-4 py-2.5 text-sm'/>
+
+          <div className='text-center mb-8'>
+            <h1 className='text-3xl font-display text-white tracking-tight mb-2'>Admin Access</h1>
+            <p className='text-slate-400 text-sm font-light'>Enter credentials to manage InkWave.</p>
           </div>
-          <button type="submit" className='w-full btn-primary py-2.5 text-sm mt-4'>
-            Sign in
-          </button>
-        </form>
+
+          <form onSubmit={handleSubmit} className='space-y-5'>
+            <div className='flex flex-col gap-2'>
+              <label className='text-xs font-bold text-slate-400 uppercase tracking-widest'>Email Address</label>
+              <input onChange={e=> setEmail(e.target.value)} value={email}
+              type="email" required placeholder='admin@inkwave.io'
+              className='bg-black/50 border border-white/10 rounded-xl p-3 outline-none focus:border-violet-500 focus:shadow-[0_0_15px_rgba(124,58,237,0.15)] transition-all text-white font-light placeholder-slate-600'/>
+            </div>
+            <div className='flex flex-col gap-2'>
+              <label className='text-xs font-bold text-slate-400 uppercase tracking-widest'>Password</label>
+              <input onChange={e=> setPassword(e.target.value)} value={password}
+              type="password" required placeholder='••••••••'
+              className='bg-black/50 border border-white/10 rounded-xl p-3 outline-none focus:border-violet-500 focus:shadow-[0_0_15px_rgba(124,58,237,0.15)] transition-all text-white font-light placeholder-slate-600'/>
+            </div>
+            <button type="submit" className='w-full py-3.5 mt-4 btn-gradient rounded-xl cursor-pointer shadow-[0_0_20px_rgba(124,58,237,0.2)] text-sm font-bold uppercase tracking-widest'>
+              Authenticate
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   )
