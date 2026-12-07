@@ -1,4 +1,5 @@
 import fs from 'fs'
+import jwt from 'jsonwebtoken';
 import imagekit from '../configs/imageKit.js';
 import Blog from '../models/Blog.js';
 import Comment from '../models/Comment.js';
@@ -130,7 +131,17 @@ export const addComment = async (req, res) => {
         if (!blog || !name || !content) {
             return res.json({ success: false, message: 'All fields are required' });
         }
-        await Comment.create({ blog, name, content, isApproved: true }); // auto-approve
+        let userId = null;
+        const token = req.headers.authorization;
+        if (token) {
+            try {
+                const decoded = jwt.verify(token, process.env.JWT_SECRET);
+                userId = decoded?.id || null;
+            } catch {
+                // Allow guest comments even if an expired/invalid header was sent
+            }
+        }
+        await Comment.create({ blog, user: userId, name, content, isApproved: true }); // auto-approve
         res.json({ success: true, message: 'Comment added!' });
     } catch (error) {
         res.json({ success: false, message: error.message });
