@@ -15,8 +15,8 @@ const Layout = () => {
     }
 
   return (
-    <div className='bg-[#080b14] min-h-screen flex flex-col text-white'>
-      <header className='flex items-center justify-between py-3 h-[72px] px-6 border-b border-white/5 bg-[#0f1424]/50 backdrop-blur-md z-20'>
+    <div className='bg-slate-50 min-h-screen flex flex-col text-slate-900'>
+      <header className='flex items-center justify-between py-3 h-[72px] px-6 border-b border-slate-200 bg-white/80 backdrop-blur-md z-20'>
         {/* Brand */}
         <div onClick={()=> navigate('/')} className='flex items-center gap-3 cursor-pointer group'>
           <div className='relative w-8 h-8'>
@@ -33,7 +33,7 @@ const Layout = () => {
           </div>
         </div>
 
-        <button onClick={logout} className='text-xs font-bold px-5 py-2 border border-white/10 rounded-full hover:bg-white/5 hover:border-white/20 transition-all cursor-pointer flex items-center gap-2 uppercase tracking-widest'>
+        <button onClick={logout} className='text-xs font-bold px-5 py-2 border border-slate-200 rounded-full hover:bg-slate-100 hover:border-slate-300 transition-all cursor-pointer flex items-center gap-2 uppercase tracking-widest'>
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
           </svg>
@@ -44,7 +44,7 @@ const Layout = () => {
             {/* Background elements for admin area */}
             <div className="absolute inset-0 noise-overlay opacity-20 pointer-events-none z-0"></div>
             <Sidebar />
-            <main className='flex-1 overflow-y-auto bg-[#080b14] relative z-10 p-6 md:p-10'>
+            <main className='flex-1 overflow-y-auto bg-slate-50 relative z-10 p-6 md:p-10'>
               <Outlet />
             </main>
       </div>

@@ -34,8 +34,9 @@ export const addBlog = async (req, res)=>{
         });
 
         const image = optimizedImageUrl;
+        const author = req.user?.id || null;
 
-        await Blog.create({title, subTitle, description, category, image, isPublished})
+        await Blog.create({title, subTitle, description, category, image, isPublished, author})
 
         res.json({success: true, message: "Blog added successfully"})
 
@@ -46,7 +47,7 @@ export const addBlog = async (req, res)=>{
 
 export const getAllBlogs = async (req, res)=>{
     try {
-        const blogs = await Blog.find({isPublished: true})
+        const blogs = await Blog.find({isPublished: true}).populate('author', 'name avatar');
         res.json({success: true, blogs})
     } catch (error) {
         res.json({success: false, message: error.message})
@@ -56,10 +57,15 @@ export const getAllBlogs = async (req, res)=>{
 export const getBlogById = async (req, res) =>{
     try {
         const { blogId } = req.params;
-        const blog = await Blog.findById(blogId)
+        const blog = await Blog.findById(blogId).populate('author', 'name avatar bio');
         if(!blog){
             return res.json({ success: false, message: "Blog not found" });
         }
+        
+        // Increment view count
+        blog.views = (blog.views || 0) + 1;
+        await blog.save();
+
         res.json({success: true, blog})
     } catch (error) {
         res.json({success: false, message: error.message})
@@ -69,6 +75,18 @@ export const getBlogById = async (req, res) =>{
 export const deleteBlogById = async (req, res) =>{
     try {
         const { id } = req.body;
+        const userId = req.user.id;
+
+        const blog = await Blog.findById(id);
+        if (!blog) {
+            return res.json({ success: false, message: "Blog not found" });
+        }
+
+        // Check if the user is the author
+        if (blog.author.toString() !== userId) {
+            return res.json({ success: false, message: "Not authorized to delete this blog" });
+        }
+
         await Blog.findByIdAndDelete(id);
 
         // Delete all comments associated with the blog
@@ -84,7 +102,17 @@ export const deleteBlogById = async (req, res) =>{
 export const togglePublish = async (req, res) =>{
     try {
         const { id } = req.body;
+        const userId = req.user.id;
+
         const blog = await Blog.findById(id);
+        if (!blog) {
+            return res.json({ success: false, message: "Blog not found" });
+        }
+
+        if (blog.author.toString() !== userId) {
+            return res.json({ success: false, message: "Not authorized to update this blog" });
+        }
+
         blog.isPublished = !blog.isPublished;
         await blog.save();
         res.json({success: true, message: 'Blog status updated'})
@@ -94,32 +122,70 @@ export const togglePublish = async (req, res) =>{
 }
 
 
-export const addComment = async (req, res) =>{
+// Anyone can comment; if user is logged in their name is used automatically.
+// Name can also be supplied manually for guests.
+export const addComment = async (req, res) => {
     try {
-        const {blog, name, content } = req.body;
-        await Comment.create({blog, name, content});
-        res.json({success: true, message: 'Comment added for review'})
+        const { blog, name, content } = req.body;
+        if (!blog || !name || !content) {
+            return res.json({ success: false, message: 'All fields are required' });
+        }
+        await Comment.create({ blog, name, content, isApproved: true }); // auto-approve
+        res.json({ success: true, message: 'Comment added!' });
     } catch (error) {
-        res.json({success: false, message: error.message})
+        res.json({ success: false, message: error.message });
     }
 }
 
-export const getBlogComments = async (req, res) =>{
+export const getBlogComments = async (req, res) => {
     try {
-        const {blogId } = req.body;
-        const comments = await Comment.find({blog: blogId, isApproved: true}).sort({createdAt: -1});
-        res.json({success: true, comments})
+        const { blogId } = req.body;
+        // No isApproved filter — all comments are visible immediately
+        const comments = await Comment.find({ blog: blogId }).sort({ createdAt: -1 });
+        res.json({ success: true, comments });
     } catch (error) {
-        res.json({success: false, message: error.message})
+        res.json({ success: false, message: error.message });
     }
 }
 
-export const generateContent = async (req, res)=>{
+export const generateContent = async (req, res) => {
     try {
-        const {prompt} = req.body;
-        const content = await main(prompt + ' Generate a blog content for this topic in simple text format')
-        res.json({success: true, content})
+        const { prompt } = req.body;
+        if (!prompt) return res.json({ success: false, message: "Prompt is required" });
+        const result = await main(prompt);
+
+        if (typeof result === 'object' && result !== null) {
+            return res.json({
+                success: true,
+                content: result.content
+                
+            });
+        }
+
+        res.json({ success: true, content: result });
     } catch (error) {
-        res.json({success: false, message: error.message})
+        res.json({ success: false, message: error.message });
     }
 }
+export const toggleLike = async (req, res) => {
+    try {
+        const { blogId } = req.body;
+        const userId = req.user.id;
+
+        const blog = await Blog.findById(blogId);
+        if (!blog) return res.json({ success: false, message: 'Blog not found' });
+
+        const isLiked = blog.likes.includes(userId);
+        if (isLiked) {
+            blog.likes = blog.likes.filter(id => id.toString() !== userId);
+        } else {
+            blog.likes.push(userId);
+        }
+
+        await blog.save();
+        res.json({ success: true, likes: blog.likes });
+    } catch (error) {
+        res.json({ success: false, message: error.message });
+    }
+};
+

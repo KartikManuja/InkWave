@@ -43,16 +43,16 @@ const Sidebar = () => {
   ]
 
   return (
-    <div className='flex flex-col border-r border-white/5 bg-[#0f1424]/80 backdrop-blur-xl min-h-full w-16 md:w-64 transition-all duration-300 z-10 py-6'>
+    <div className='flex flex-col border-r border-slate-200 bg-white/80 backdrop-blur-xl min-h-full w-16 md:w-64 transition-all duration-300 z-10 py-6'>
       <div className='flex flex-col gap-2 px-3'>
         {navItems.map((item, i) => (
           <NavLink
             key={i}
             end={item.end}
             to={item.to}
-            className={({isActive}) => `flex items-center gap-4 py-3.5 px-3 rounded-xl cursor-pointer font-bold text-xs uppercase tracking-widest transition-all duration-300 ${isActive ? 'bg-violet-500/10 text-violet-300 border border-violet-500/20 shadow-[0_0_15px_rgba(124,58,237,0.1)]' : 'text-slate-500 border border-transparent hover:bg-white/5 hover:text-slate-300'}`}
+            className={({isActive}) => `flex items-center gap-4 py-3.5 px-3 rounded-xl cursor-pointer font-bold text-xs uppercase tracking-widest transition-all duration-300 ${isActive ? 'bg-violet-500/10 text-violet-700 border border-violet-500/20 shadow-[0_0_15px_rgba(124,58,237,0.1)]' : 'text-slate-500 border border-transparent hover:bg-slate-100 hover:text-slate-600'}`}
           >
-            <div className={({isActive}) => isActive ? 'text-violet-400' : ''}>
+            <div className={({isActive}) => isActive ? 'text-violet-600' : ''}>
               {item.icon}
             </div>
             <span className='hidden md:block'>{item.label}</span>

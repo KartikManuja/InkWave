@@ -8,6 +8,10 @@ import AddBlog from './pages/admin/AddBlog'
 import ListBlog from './pages/admin/ListBlog'
 import Comments from './pages/admin/Comments'
 import Login from './components/admin/Login'
+import Auth from './pages/Auth'
+import CreateBlog from './pages/CreateBlog'
+import Profile from './pages/Profile'
+import EditBlog from './pages/EditBlog'
 import 'quill/dist/quill.snow.css'
 import {Toaster} from 'react-hot-toast'
 import { useAppContext } from './context/AppContext'
@@ -21,6 +25,10 @@ const App = () => {
       <Toaster/>
       <Routes>
         <Route path='/' element={<Home/>} />
+        <Route path='/auth' element={<Auth/>} />
+        <Route path='/create' element={<CreateBlog/>} />
+        <Route path='/profile' element={<Profile/>} />
+        <Route path='/edit/:blogId' element={<EditBlog/>} />
         <Route path='/blog/:id' element={<Blog/>} />
         <Route path='/admin' element={token ? <Layout/> : <Login/>}>
           <Route index element={<Dashboard/>}/>

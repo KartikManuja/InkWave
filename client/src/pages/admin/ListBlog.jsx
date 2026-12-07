@@ -30,18 +30,18 @@ const ListBlog = () => {
     <div className='max-w-6xl mx-auto'>
         <div className='flex items-end justify-between mb-10'>
           <div>
-            <h1 className='font-display text-4xl text-white mb-2'>Publications</h1>
-            <p className='text-slate-400 font-light'>Manage your complete catalog of stories.</p>
+            <h1 className='font-display text-4xl text-slate-900 mb-2'>Publications</h1>
+            <p className='text-slate-500 font-light'>Manage your complete catalog of stories.</p>
           </div>
-          <div className='flex items-center gap-2 border border-white/10 rounded-full px-4 py-2 bg-black/40'>
-            <span className='text-white font-bold'>{blogs.length}</span>
+          <div className='flex items-center gap-2 border border-slate-200 rounded-full px-4 py-2 bg-slate-50'>
+            <span className='text-slate-900 font-bold'>{blogs.length}</span>
             <span className='text-xs text-slate-500 uppercase tracking-widest font-bold'>Total Stories</span>
           </div>
         </div>
 
-        <div className='overflow-x-auto rounded-2xl bg-[#0f1424]/80 backdrop-blur-md border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.3)]'>
+        <div className='overflow-x-auto rounded-2xl bg-white/80 backdrop-blur-md border border-slate-200 shadow-xl'>
             <table className='w-full text-left'>
-                <thead className='border-b border-white/10 bg-black/20'>
+                <thead className='border-b border-slate-200 bg-slate-100'>
                     <tr>
                         <th className='px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest'>#</th>
                         <th className='px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest'>Title</th>

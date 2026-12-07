@@ -13,6 +13,7 @@ export const AppProvider = ({ children })=>{
     const navigate = useNavigate()
 
     const [token, setToken] = useState(null)
+    const [user, setUser] = useState(null)
     const [blogs, setBlogs] = useState([])
     const [input, setInput] = useState("")
 
@@ -25,17 +26,40 @@ export const AppProvider = ({ children })=>{
         }
     }
 
+    const fetchUserProfile = async (token) => {
+        try {
+            const {data} = await axios.get('/api/user/profile', {
+                headers: { Authorization: token }
+            });
+            if(data.success) {
+                setUser(data.user);
+            }
+        } catch (error) {
+            console.error("Failed to fetch user profile", error);
+        }
+    }
+
     useEffect(()=>{
         fetchBlogs();
-        const token = localStorage.getItem('token')
-        if(token){
-            setToken(token);
-            axios.defaults.headers.common['Authorization'] = `${token}`;
+        const storedToken = localStorage.getItem('token');
+        if(storedToken){
+            setToken(storedToken);
+            axios.defaults.headers.common['Authorization'] = `${storedToken}`;
+            // Try fetching user profile to see if it's a normal user
+            fetchUserProfile(storedToken);
         }
     },[])
 
+    const logout = () => {
+        setToken(null);
+        setUser(null);
+        localStorage.removeItem('token');
+        delete axios.defaults.headers.common['Authorization'];
+        navigate('/');
+    }
+
     const value = {
-        axios, navigate, token, setToken, blogs, setBlogs, input, setInput
+        axios, navigate, token, setToken, user, setUser, blogs, setBlogs, input, setInput, logout
     }
 
     return (

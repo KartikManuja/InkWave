@@ -2,7 +2,7 @@ import React from 'react'
 
 const Loader = () => {
   return (
-    <div className='flex flex-col justify-center items-center h-screen bg-[#080b14] gap-6'>
+    <div className='flex flex-col justify-center items-center h-screen bg-slate-50 gap-6'>
       <div className='relative w-20 h-20 flex items-center justify-center'>
         {/* Outer glow ring */}
         <div className='absolute inset-0 rounded-full border border-violet-500/20 pulse-ring'></div>
@@ -11,7 +11,7 @@ const Loader = () => {
         {/* Center dot */}
         <div className='w-2 h-2 rounded-full bg-white blur-[1px] shadow-[0_0_10px_white]'></div>
       </div>
-      <p className='text-xs font-bold text-violet-400 uppercase tracking-[0.3em] animate-pulse'>Initializing</p>
+      <p className='text-xs font-bold text-violet-600 uppercase tracking-[0.3em] animate-pulse'>Initializing</p>
     </div>
   )
 }

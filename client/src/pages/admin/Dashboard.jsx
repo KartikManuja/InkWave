@@ -39,7 +39,7 @@ const Dashboard = () => {
       ),
       glow: 'shadow-[0_0_30px_rgba(124,58,237,0.15)]',
       border: 'border-violet-500/30',
-      iconColor: 'text-violet-400'
+      iconColor: 'text-violet-600'
     },
     {
       label: 'Reader Comments',
@@ -71,19 +71,19 @@ const Dashboard = () => {
     <div className='max-w-6xl mx-auto'>
 
         <div className='mb-10'>
-          <h1 className='font-display text-4xl text-white mb-2'>Overview</h1>
-          <p className='text-slate-400 font-light'>Manage your stories and audience engagement.</p>
+          <h1 className='font-display text-4xl text-slate-900 mb-2'>Overview</h1>
+          <p className='text-slate-500 font-light'>Manage your stories and audience engagement.</p>
         </div>
 
         <div className='flex flex-wrap gap-6 mb-12'>
             {stats.map((stat, i) => (
-              <div key={i} className={`flex-1 min-w-[240px] flex items-center gap-5 bg-[#0f1424]/80 backdrop-blur-md p-6 rounded-2xl border ${stat.border} ${stat.glow}`}>
-                  <div className={`w-14 h-14 rounded-full bg-black/40 border border-white/5 flex items-center justify-center ${stat.iconColor}`}>
+              <div key={i} className={`flex-1 min-w-[240px] flex items-center gap-5 bg-white/80 backdrop-blur-md p-6 rounded-2xl border ${stat.border} ${stat.glow}`}>
+                  <div className={`w-14 h-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center ${stat.iconColor}`}>
                     {stat.icon}
                   </div>
                   <div>
-                      <p className='font-display text-3xl text-white'>{stat.value}</p>
-                      <p className='text-slate-400 text-xs font-bold uppercase tracking-widest mt-1'>{stat.label}</p>
+                      <p className='font-display text-3xl text-slate-900'>{stat.value}</p>
+                      <p className='text-slate-500 text-xs font-bold uppercase tracking-widest mt-1'>{stat.label}</p>
                   </div>
               </div>
             ))}
@@ -91,12 +91,12 @@ const Dashboard = () => {
 
         <div>
             <div className='flex items-center justify-between mb-6'>
-              <h2 className='font-display text-2xl text-white'>Recent Dispatches</h2>
+              <h2 className='font-display text-2xl text-slate-900'>Recent Dispatches</h2>
             </div>
 
-            <div className='overflow-x-auto rounded-2xl bg-[#0f1424]/80 backdrop-blur-md border border-white/10'>
+            <div className='overflow-x-auto rounded-2xl bg-white/80 backdrop-blur-md border border-slate-200'>
                 <table className='w-full text-left'>
-                    <thead className='border-b border-white/10 bg-black/20'>
+                    <thead className='border-b border-slate-200 bg-slate-100'>
                         <tr>
                             <th className='px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest'>#</th>
                             <th className='px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-widest'>Title</th>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAppContext } from '../context/AppContext';
 
 const Navbar = () => {
-  const {navigate, token} = useAppContext()
+  const {navigate, user, token, logout} = useAppContext()
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -26,14 +26,14 @@ const Navbar = () => {
           </div>
         </div>
         <div>
-          <span className='text-xl font-black text-white tracking-tight'>Ink<span className='text-gradient'>Wave</span></span>
+          <span className='text-xl font-black text-slate-900 tracking-tight'>Ink<span className='text-gradient'>Wave</span></span>
         </div>
       </div>
 
       {/* Center nav links */}
       <div className='hidden md:flex items-center gap-8'>
         {['Stories', 'Topics', 'Writers'].map(item => (
-          <a key={item} href="#" className='text-sm font-medium text-slate-400 hover:text-white transition-colors relative group'>
+          <a key={item} href="#" className='text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors relative group'>
             {item}
             <span className='absolute -bottom-0.5 left-0 w-0 h-px bg-gradient-to-r from-violet-500 to-pink-500 group-hover:w-full transition-all duration-300'></span>
           </a>
@@ -41,18 +41,41 @@ const Navbar = () => {
       </div>
 
       {/* CTA */}
-      <button
-        onClick={() => navigate('/admin')}
-        className='relative group cursor-pointer'
-      >
-        <div className='absolute -inset-0.5 bg-gradient-to-r from-violet-600 to-pink-600 rounded-full blur opacity-60 group-hover:opacity-100 transition-opacity'></div>
-        <div className='relative flex items-center gap-2 bg-[#080b14] rounded-full px-6 py-2.5 text-sm font-bold text-white border border-violet-500/30'>
-          <span>{token ? 'Dashboard' : 'Start Writing'}</span>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-          </svg>
-        </div>
-      </button>
+      <div className='flex items-center gap-4'>
+        {user ? (
+          <div className='flex items-center gap-6'>
+            <button
+              onClick={() => navigate('/create')}
+              className='text-sm font-medium text-slate-900 bg-violet-600/20 hover:bg-violet-600/40 px-4 py-2 rounded-full border border-violet-500/30 transition-colors'
+            >
+              Write
+            </button>
+            <div onClick={() => navigate('/profile')} className='flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity'>
+              <img src={user.avatar} alt={user.name} className='w-9 h-9 rounded-full object-cover border border-violet-500/50' />
+              <span className='text-sm font-medium text-slate-900 hidden sm:block'>{user.name.split(' ')[0]}</span>
+            </div>
+            <button
+              onClick={logout}
+              className='text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors'
+            >
+              Sign Out
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={() => navigate(token ? '/admin' : '/auth')}
+            className='relative group cursor-pointer'
+          >
+            <div className='absolute -inset-0.5 bg-gradient-to-r from-violet-600 to-pink-600 rounded-full blur opacity-60 group-hover:opacity-100 transition-opacity'></div>
+            <div className='relative flex items-center gap-2 bg-slate-50 rounded-full px-6 py-2.5 text-sm font-bold text-slate-900 border border-violet-500/30'>
+              <span>{token ? 'Dashboard' : 'Sign In'}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </div>
+          </button>
+        )}
+      </div>
 
     </nav>
   )
