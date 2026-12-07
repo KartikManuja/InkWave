@@ -1,4 +1,9 @@
-import OpenAI from 'openai';
+import { ChatOpenAI } from '@langchain/openai';
+import { tool } from '@langchain/core/tools';
+import { ChatPromptTemplate } from '@langchain/core/prompts';
+import { StringOutputParser } from '@langchain/core/output_parsers';
+import { HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
+import { z } from 'zod';
 import * as cheerio from 'cheerio';
 import { marked } from 'marked';
 
@@ -28,10 +33,10 @@ async function callWithRateLimitRetry(fn, maxAttempts = 4) {
 }
 
 /**
- * Resolves the LLM client and model configuration (supports Groq & OpenAI with automatic fallback),
- * matching the provider selection logic from Multi_Agent/agents.py.
+ * Builds a LangChain ChatOpenAI instance configured for Groq or OpenAI,
+ * mirroring Multi_Agent/agents.py get_llm().
  */
-function getLlmConfig() {
+function createLlm({ maxTokens, temperature = 0 }) {
     const provider = (process.env.LLM_PROVIDER || 'auto').toLowerCase();
     const openaiKey = process.env.OPENAI_API_KEY?.replace(/['"]/g, '').trim();
     const groqKey = process.env.GROQ_API_KEY?.replace(/['"]/g, '').trim();
@@ -40,148 +45,133 @@ function getLlmConfig() {
         if (!groqKey) {
             throw new Error('GROQ_API_KEY is not configured.');
         }
-        return {
-            client: new OpenAI({
-                apiKey: groqKey,
-                baseURL: 'https://api.groq.com/openai/v1',
-                maxRetries: 5,
-            }),
+        return new ChatOpenAI({
+            apiKey: groqKey,
             model: process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL,
-        };
+            configuration: { baseURL: 'https://api.groq.com/openai/v1' },
+            maxTokens,
+            temperature,
+            maxRetries: 5,
+        });
     }
 
     if (openaiKey) {
-        return {
-            client: new OpenAI({ apiKey: openaiKey, maxRetries: 5 }),
+        return new ChatOpenAI({
+            apiKey: openaiKey,
             model: process.env.OPENAI_MODEL || DEFAULT_OPENAI_MODEL,
-        };
+            maxTokens,
+            temperature,
+            maxRetries: 5,
+        });
     }
 
     throw new Error('Neither OPENAI_API_KEY nor GROQ_API_KEY is configured.');
 }
 
 /**
- * Searches the web via Tavily for recent, reliable information and source URLs.
+ * LangChain tool: Searches the web via Tavily for recent, reliable information and source URLs.
  */
-async function webSearch({ query }) {
-    const apiKey = process.env.TAVILY_API_KEY?.replace(/['"]/g, '').trim();
-    if (!apiKey) {
-        return 'Web search unavailable: TAVILY_API_KEY is not configured.';
-    }
-
-    try {
-        const response = await fetch('https://api.tavily.com/search', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                api_key: apiKey,
-                query,
-                max_results: 5,
-            }),
-            signal: AbortSignal.timeout(8000),
-        });
-
-        if (!response.ok) {
-            return `Web search failed with status ${response.status}.`;
+const webSearchTool = tool(
+    async ({ query }) => {
+        const apiKey = process.env.TAVILY_API_KEY?.replace(/['"]/g, '').trim();
+        if (!apiKey) {
+            return 'Web search unavailable: TAVILY_API_KEY is not configured.';
         }
 
-        const data = await response.json();
-        const results = Array.isArray(data.results) ? data.results : [];
-        if (results.length === 0) {
-            return 'No web search results found.';
+        try {
+            const response = await fetch('https://api.tavily.com/search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    api_key: apiKey,
+                    query,
+                    max_results: 5,
+                }),
+                signal: AbortSignal.timeout(8000),
+            });
+
+            if (!response.ok) {
+                return `Web search failed with status ${response.status}.`;
+            }
+
+            const data = await response.json();
+            const results = Array.isArray(data.results) ? data.results : [];
+            if (results.length === 0) {
+                return 'No web search results found.';
+            }
+
+            return results
+                .map((r) => `Title: ${r.title}\nURL: ${r.url}\nSnippet: ${(r.content || '').slice(0, 400)}\n`)
+                .join('\n----\n');
+        } catch (err) {
+            return `Web search error: ${err.message}`;
         }
-
-        return results
-            .map((r) => `Title: ${r.title}\nURL: ${r.url}\nSnippet: ${(r.content || '').slice(0, 400)}\n`)
-            .join('\n----\n');
-    } catch (err) {
-        return `Web search error: ${err.message}`;
-    }
-}
-
-/**
- * Fetches and extracts clean body text from a URL for deeper reading.
- */
-async function scrapeUrl({ url }) {
-    try {
-        const response = await fetch(url, {
-            headers: { 'User-Agent': 'Mozilla/5.0' },
-            signal: AbortSignal.timeout(6000),
-        });
-
-        if (!response.ok) {
-            return `Could not scrape URL: HTTP ${response.status}`;
-        }
-
-        const html = await response.text();
-        const $ = cheerio.load(html);
-        $('script, style, nav, footer, noscript').remove();
-        const text = $('body').text().replace(/\s+/g, ' ').trim();
-        return text.slice(0, 3500) || 'No readable text extracted from URL.';
-    } catch (err) {
-        return `Could not scrape URL: ${err.message}`;
-    }
-}
-
-const SEARCH_TOOL_DEF = {
-    type: 'function',
-    function: {
+    },
+    {
         name: 'web_search',
         description: 'Search the web for recent and reliable information on a topic. Returns titles, URLs, and snippets.',
-        parameters: {
-            type: 'object',
-            properties: {
-                query: {
-                    type: 'string',
-                    description: 'Search query to look up on the web.',
-                },
-            },
-            required: ['query'],
-        },
-    },
-};
-
-const SCRAPE_TOOL_DEF = {
-    type: 'function',
-    function: {
-        name: 'scrape_url',
-        description: 'Scrape and return clean text content from a given URL for deeper reading.',
-        parameters: {
-            type: 'object',
-            properties: {
-                url: {
-                    type: 'string',
-                    description: 'The HTTP/HTTPS URL to scrape.',
-                },
-            },
-            required: ['url'],
-        },
-    },
-};
+        schema: z.object({
+            query: z.string().describe('Search query to look up on the web.'),
+        }),
+    }
+);
 
 /**
- * Runs a single tool-calling agent loop until it produces a final response or reaches maxSteps.
+ * LangChain tool: Scrapes and extracts clean body text from a URL for deeper reading.
  */
-async function runToolAgent({ client, model, systemPrompt, userPrompt, tools, toolHandlers, maxSteps = 4 }) {
-    const messages = [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-    ];
+const scrapeUrlTool = tool(
+    async ({ url }) => {
+        try {
+            const response = await fetch(url, {
+                headers: { 'User-Agent': 'Mozilla/5.0' },
+                signal: AbortSignal.timeout(6000),
+            });
+
+            if (!response.ok) {
+                return `Could not scrape URL: HTTP ${response.status}`;
+            }
+
+            const html = await response.text();
+            const $ = cheerio.load(html);
+            $('script, style, nav, footer, noscript').remove();
+            const text = $('body').text().replace(/\s+/g, ' ').trim();
+            return text.slice(0, 3500) || 'No readable text extracted from URL.';
+        } catch (err) {
+            return `Could not scrape URL: ${err.message}`;
+        }
+    },
+    {
+        name: 'scrape_url',
+        description: 'Scrape and return clean text content from a given URL for deeper reading.',
+        schema: z.object({
+            url: z.string().describe('The HTTP/HTTPS URL to scrape.'),
+        }),
+    }
+);
+
+function extractTextContent(content) {
+    if (typeof content === 'string') return content;
+    if (Array.isArray(content)) {
+        return content
+            .map((part) => (typeof part === 'string' ? part : part?.text || ''))
+            .join('');
+    }
+    return '';
+}
+
+/**
+ * Runs a LangChain tool-bound agent loop until it produces a final response or reaches maxSteps.
+ */
+async function runLangChainToolAgent({ llm, systemPrompt, userPrompt, tools, maxSteps = 2 }) {
+    const llmWithTools = llm.bindTools(tools);
+    const toolMap = Object.fromEntries(tools.map((t) => [t.name, t]));
+    const messages = [new SystemMessage(systemPrompt), new HumanMessage(userPrompt)];
     let rawToolData = '';
 
     for (let step = 0; step < maxSteps; step++) {
-        let completion;
+        let aiMessage;
         try {
-            completion = await callWithRateLimitRetry(() =>
-                client.chat.completions.create({
-                    model,
-                    messages,
-                    tools,
-                    tool_choice: 'auto',
-                    temperature: 0,
-                    max_tokens: AGENT_MAX_TOKENS,
-                })
-            );
+            aiMessage = await callWithRateLimitRetry(() => llmWithTools.invoke(messages));
         } catch (err) {
             if (err?.error?.code === 'tool_use_failed' && rawToolData) {
                 console.warn('[Multi-Agent] Tool call failed after gathering tool data; continuing with raw tool output.');
@@ -190,58 +180,45 @@ async function runToolAgent({ client, model, systemPrompt, userPrompt, tools, to
             throw err;
         }
 
-        const assistantMsg = completion.choices?.[0]?.message;
-        if (!assistantMsg) break;
+        messages.push(aiMessage);
 
-        messages.push(assistantMsg);
-
-        const toolCalls = assistantMsg.tool_calls;
+        const toolCalls = aiMessage.tool_calls;
         if (!toolCalls || toolCalls.length === 0) {
             return {
-                finalContent: assistantMsg.content || '',
+                finalContent: extractTextContent(aiMessage.content),
                 rawToolData,
             };
         }
 
         for (const call of toolCalls) {
-            const handler = toolHandlers[call.function?.name];
-            let output = `Unknown tool: ${call.function?.name}`;
-            if (handler) {
+            const targetTool = toolMap[call.name];
+            let output = `Unknown tool: ${call.name}`;
+            if (targetTool) {
                 try {
-                    const args = call.function?.arguments ? JSON.parse(call.function.arguments) : {};
-                    output = await handler(args);
+                    output = await targetTool.invoke(call.args || {});
                 } catch (err) {
                     output = `Tool execution error: ${err.message}`;
                 }
             }
             rawToolData += `${output}\n`;
-            messages.push({
-                role: 'tool',
-                tool_call_id: call.id,
-                content: String(output),
-            });
+            messages.push(
+                new ToolMessage({
+                    tool_call_id: call.id,
+                    content: String(output),
+                })
+            );
         }
     }
 
-    // If we already gathered tool data, return it directly or synthesize cleanly without triggering another tool call
     try {
-        const finalCompletion = await callWithRateLimitRetry(() =>
-            client.chat.completions.create({
-                model,
-                messages: [
-                    ...messages,
-                    {
-                        role: 'user',
-                        content: 'Summarize the key facts and source URLs from the tool results above in plain text. Do not call any tools.',
-                    },
-                ],
-                temperature: 0,
-                max_tokens: AGENT_MAX_TOKENS,
-            })
+        const finalMsg = await callWithRateLimitRetry(() =>
+            llm.invoke([
+                ...messages,
+                new HumanMessage('Summarize the key facts and source URLs from the tool results above in plain text. Do not call any tools.'),
+            ])
         );
-
         return {
-            finalContent: finalCompletion.choices?.[0]?.message?.content || '',
+            finalContent: extractTextContent(finalMsg.content),
             rawToolData,
         };
     } catch (err) {
@@ -307,46 +284,46 @@ function cleanHtml(text) {
 }
 
 /**
- * Executes the 3-step Multi-Agent Research & Blog Writing Pipeline:
+ * Executes the 3-step LangChain Multi-Agent Research & Blog Writing Pipeline:
  * 1. Search Agent (web_search via Tavily)
  * 2. Reader Agent (scrape_url via fetch + cheerio)
- * 3. Research Writer (long-form semantic HTML blog post)
+ * 3. Research Writer Chain (ChatPromptTemplate | ChatOpenAI | StringOutputParser)
  *
  * @param {string} topic - Topic or title of the blog post
  * @returns {Promise<{success: boolean, content: string}>}
  */
 export async function runMultiAgentPipeline(topic) {
-    const { client, model } = getLlmConfig();
     const writerMaxTokens = Math.max(
         parseInt(process.env.MAX_OUTPUT_TOKENS || String(DEFAULT_WRITER_MAX_TOKENS), 10) || DEFAULT_WRITER_MAX_TOKENS,
         1800
     );
 
-    console.log(`[Multi-Agent] Initiating 3-step blog pipeline for topic: "${topic}" (model: ${model})`);
+    const agentLlm = createLlm({ maxTokens: AGENT_MAX_TOKENS, temperature: 0 });
+    const writerLlm = createLlm({ maxTokens: writerMaxTokens, temperature: 0.3 });
+
+    console.log(`[Multi-Agent] Initiating LangChain 3-step blog pipeline for topic: "${topic}" (model: ${agentLlm.model})`);
 
     // Step 1: Search Agent
     let searchFindings = '';
     let searchContext = '';
     try {
-        const searchResult = await runToolAgent({
-            client,
-            model,
+        const searchResult = await runLangChainToolAgent({
+            llm: agentLlm,
             systemPrompt:
                 'You are an expert research search specialist. ' +
                 'Use only the provided web_search tool once to find recent, reliable, and factual information on the requested topic. ' +
                 'Include the source URLs in your findings.',
             userPrompt: `Find recent, reliable, and detailed information about: ${topic}`,
-            tools: [SEARCH_TOOL_DEF],
-            toolHandlers: { web_search: webSearch },
+            tools: [webSearchTool],
             maxSteps: 2,
         });
         searchFindings = searchResult.finalContent;
         searchContext = (searchResult.rawToolData || searchFindings).slice(0, 2200);
     } catch (err) {
         console.warn(`[Multi-Agent] Search Agent fallback to direct web_search: ${err.message}`);
-        const directSearch = await webSearch({ query: topic });
+        const directSearch = await webSearchTool.invoke({ query: topic });
         searchFindings = directSearch;
-        searchContext = directSearch.slice(0, 2200);
+        searchContext = String(directSearch).slice(0, 2200);
     }
     console.log('[Multi-Agent] Step 1 (Search Agent) completed.');
 
@@ -354,9 +331,8 @@ export async function runMultiAgentPipeline(topic) {
     let scrapedContent = '';
     if (searchContext.trim()) {
         try {
-            const readerResult = await runToolAgent({
-                client,
-                model,
+            const readerResult = await runLangChainToolAgent({
+                llm: agentLlm,
                 systemPrompt:
                     'You are a web reading and content extraction specialist. ' +
                     'Given search results with URLs, pick the single most authoritative URL, ' +
@@ -365,8 +341,7 @@ export async function runMultiAgentPipeline(topic) {
                     `Based on the following search findings and URLs about '${topic}', ` +
                     `pick the most relevant URL, scrape it using scrape_url, and summarize key technical details.\n\n` +
                     `Findings & URLs:\n${searchContext}`,
-                tools: [SCRAPE_TOOL_DEF],
-                toolHandlers: { scrape_url: scrapeUrl },
+                tools: [scrapeUrlTool],
                 maxSteps: 2,
             });
             scrapedContent = readerResult.finalContent || readerResult.rawToolData;
@@ -374,55 +349,54 @@ export async function runMultiAgentPipeline(topic) {
             console.warn(`[Multi-Agent] Reader Agent fallback to direct scrape_url: ${err.message}`);
             const urlMatch = searchContext.match(/https?:\/\/[^\s"'<>]+/i);
             if (urlMatch) {
-                scrapedContent = await scrapeUrl({ url: urlMatch[0] });
+                scrapedContent = await scrapeUrlTool.invoke({ url: urlMatch[0] });
             }
         }
     }
     console.log('[Multi-Agent] Step 2 (Reader Agent) completed.');
 
-    // Step 3: Research Writer (long-form blog generation, no scoring/critic step)
+    // Step 3: Research Writer LCEL Chain (long-form blog generation, no scoring/critic step)
     const researchCombined =
         `SEARCH FINDINGS:\n${(searchFindings || searchContext).slice(0, 1500)}\n\n` +
         `DEEP SCRAPED CONTENT:\n${(scrapedContent || '').slice(0, 1800)}`;
 
-    const writerSystemPrompt =
-        'You are an expert blog author and research writer. ' +
-        'Create an engaging, thorough, and well-structured long-form blog post based on the provided research. ' +
-        'Format the output entirely in clean, semantic HTML using <h2>, <h3>, <p>, <ul>, <li>, <strong>, and <a> tags.\n' +
-        'Rules:\n' +
-        '- Write a substantial, well-developed article of around 800-1200 words with rich detail, real context, and clear explanations (never a short summary).\n' +
-        '- Do NOT include Markdown fences (```html) or Markdown **bold**; always use <strong>...</strong>.\n' +
-        '- Do NOT use <table>, <tr>, <th>, or <td> tags; present statistics or comparisons using <p> and <ul><li>...</li></ul>.\n' +
-        '- Never leave any heading or section empty.\n' +
-        '- Start directly with <h2>Introduction</h2> and hook the reader with 2 substantial paragraphs.\n' +
-        '- Follow with <h2>Key Insights & Findings</h2> using <h3> subsections, detailed paragraphs, and bullet points.\n' +
-        '- Include <h2>In-Depth Analysis</h2> exploring deeper technical, practical, or industry implications.\n' +
-        '- Include <h2>Practical Takeaways & What Comes Next</h2> with actionable insights.\n' +
-        '- Conclude with <h2>Conclusion</h2>.\n' +
-        '- Finish with <h2>Sources & References</h2> listing clean <a href="...">URL</a> links from the research.\n' +
-        '- Ensure the article is completely finished with all HTML tags closed properly.';
+    const writerPrompt = ChatPromptTemplate.fromMessages([
+        [
+            'system',
+            'You are an expert blog author and research writer. ' +
+                'Create an engaging, thorough, and well-structured long-form blog post based on the provided research. ' +
+                'Format the output entirely in clean, semantic HTML using <h2>, <h3>, <p>, <ul>, <li>, <strong>, and <a> tags.\n' +
+                'Rules:\n' +
+                '- Write a substantial, well-developed article of around 800-1200 words with rich detail, real context, and clear explanations (never a short summary).\n' +
+                '- Do NOT include Markdown fences (```html) or Markdown **bold**; always use <strong>...</strong>.\n' +
+                '- Do NOT use <table>, <tr>, <th>, or <td> tags; present statistics or comparisons using <p> and <ul><li>...</li></ul>.\n' +
+                '- Never leave any heading or section empty.\n' +
+                '- Start directly with <h2>Introduction</h2> and hook the reader with 2 substantial paragraphs.\n' +
+                '- Follow with <h2>Key Insights & Findings</h2> using <h3> subsections, detailed paragraphs, and bullet points.\n' +
+                '- Include <h2>In-Depth Analysis</h2> exploring deeper technical, practical, or industry implications.\n' +
+                '- Include <h2>Practical Takeaways & What Comes Next</h2> with actionable insights.\n' +
+                '- Conclude with <h2>Conclusion</h2>.\n' +
+                '- Finish with <h2>Sources & References</h2> listing clean <a href="...">URL</a> links from the research.\n' +
+                '- Ensure the article is completely finished with all HTML tags closed properly.',
+        ],
+        [
+            'human',
+            'Write a comprehensive, in-depth blog post on the topic below using the gathered research.\n\n' +
+                'Topic: {topic}\n\n' +
+                'Research Gathered:\n{research}',
+        ],
+    ]);
 
-    const writerCompletion = await callWithRateLimitRetry(() =>
-        client.chat.completions.create({
-            model,
-            messages: [
-                { role: 'system', content: writerSystemPrompt },
-                {
-                    role: 'user',
-                    content:
-                        `Write a comprehensive, in-depth blog post on the topic below using the gathered research.\n\n` +
-                        `Topic: ${topic}\n\n` +
-                        `Research Gathered:\n${researchCombined}`,
-                },
-            ],
-            temperature: 0.3,
-            max_tokens: writerMaxTokens,
+    const writerChain = writerPrompt.pipe(writerLlm).pipe(new StringOutputParser());
+    const rawReport = await callWithRateLimitRetry(() =>
+        writerChain.invoke({
+            topic,
+            research: researchCombined,
         })
     );
 
-    const rawReport = writerCompletion.choices?.[0]?.message?.content || '';
     const htmlContent = cleanHtml(rawReport);
-    console.log('[Multi-Agent] Step 3 (Writer) completed.');
+    console.log('[Multi-Agent] Step 3 (LangChain Writer Chain) completed.');
 
     return {
         success: true,
